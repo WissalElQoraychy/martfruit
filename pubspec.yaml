@@ -1,0 +1,59 @@
+name: smarttfruit
+description: "Application mobile intelligente pour la classification de fruits et assistance vocale intégrée."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1
+
+  # Firebase
+  firebase_core: ^3.12.1
+  firebase_auth: ^5.5.4
+  cloud_firestore: ^5.6.5
+
+  # Image Picker (caméra / galerie)
+  image_picker: ^1.1.2
+  image: ^4.3.0  # Pour le traitement d'image
+
+  # TensorFlow Lite pour la classification
+  tflite_flutter: ^0.11.0
+
+  # Speech-to-Text (reconnaissance vocale)
+  speech_to_text: ^7.0.0
+
+  # Text-to-Speech (synthèse vocale)
+  flutter_tts: ^4.2.0
+
+  # HTTP pour les appels API (GPT / Gemini)
+  http: ^1.2.2
+
+  # Gestion d'état
+  provider: ^6.1.2
+
+  # Utilitaires
+  path_provider: ^2.1.4
+  permission_handler: ^11.3.1
+  flutter_spinkit: ^5.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/images/fruits/
+    - assets/models/fruit_vegetable_classifier.tflite
+    - assets/models/labels.txt
