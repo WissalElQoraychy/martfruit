@@ -3,6 +3,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/services/auth_service.dart';
 import '../auth/login_screen.dart';
 import '../classification/classification_screen.dart';
+import '../assistant/assistant_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -58,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 0:
         return const ClassificationScreen();
       case 1:
-        return const _AssistantPage();
+        return const AssistantScreen();  // ← Changé ici
       case 2:
         return const _HistoryPage();
       case 3:
@@ -70,7 +71,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const userName = 'Utilisateur'; // Sera remplacé par Firebase
+    // Récupérer le nom de l'utilisateur depuis Firebase
+    final user = _authService.currentUser;
+    final userName = user?.displayName ?? 'Utilisateur';
 
     return Scaffold(
       appBar: AppBar(
@@ -283,44 +286,7 @@ class _DrawerMenuItem extends StatelessWidget {
   }
 }
 
-// Page temporaire pour l'assistant (à remplacer plus tard)
-class _AssistantPage extends StatelessWidget {
-  const _AssistantPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: AppColors.secondary.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.mic,
-              size: 80,
-              color: AppColors.secondary,
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Assistant Vocal',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Fonctionnalité à implémenter',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
+// Pages temporaires (Historique et Profil à implémenter plus tard)
 class _HistoryPage extends StatelessWidget {
   const _HistoryPage();
 
