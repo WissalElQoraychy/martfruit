@@ -4,6 +4,7 @@ import '../../core/services/auth_service.dart';
 import '../auth/login_screen.dart';
 import '../classification/classification_screen.dart';
 import '../assistant/assistant_screen.dart';
+import '../history/history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -59,9 +60,9 @@ class _HomeScreenState extends State<HomeScreen> {
       case 0:
         return const ClassificationScreen();
       case 1:
-        return const AssistantScreen();  // ← Changé ici
+        return const AssistantScreen();
       case 2:
-        return const _HistoryPage();
+        return const HistoryScreen();  // ← Changé ici
       case 3:
         return _ProfilePage(onLogout: _handleLogout);
       default:
@@ -286,44 +287,7 @@ class _DrawerMenuItem extends StatelessWidget {
   }
 }
 
-// Pages temporaires (Historique et Profil à implémenter plus tard)
-class _HistoryPage extends StatelessWidget {
-  const _HistoryPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: AppColors.info.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.history,
-              size: 80,
-              color: AppColors.info,
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Historique',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Fonctionnalité à implémenter',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
+// Page temporaire (Profil à implémenter)
 class _ProfilePage extends StatelessWidget {
   final VoidCallback onLogout;
 

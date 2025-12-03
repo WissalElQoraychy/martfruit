@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/tflite_service.dart';
+import '../../core/services/history_service.dart';
+import '../../core/services/auth_service.dart';
 import '../../models/fruit_model.dart';
 
 class ClassificationScreen extends StatefulWidget {
@@ -14,6 +16,8 @@ class ClassificationScreen extends StatefulWidget {
 
 class _ClassificationScreenState extends State<ClassificationScreen> {
   final TFLiteService _tfliteService = TFLiteService();
+  final HistoryService _historyService = HistoryService();
+  final AuthService _authService = AuthService();
   final ImagePicker _picker = ImagePicker();
 
   File? _selectedImage;
@@ -74,23 +78,58 @@ class _ClassificationScreenState extends State<ClassificationScreen> {
 
         setState(() {
           _prediction = FruitPrediction(
-            fruitName: topResult.formattedLabel,
-            confidence: topResult.confidence / 100.0, // Convertir en 0-1
+            fruitName: topResult.label,
+            confidence: topResult.confidence,
             image: _selectedImage!,
             timestamp: DateTime.now(),
             topPredictions: results.map((r) => PredictionScore(
-              label: r.formattedLabel,
-              score: r.confidence / 100.0, // Convertir en 0-1
+              label: r.label,
+              score: r.confidence,
             )).toList(),
           );
           _isLoading = false;
         });
+
+        // Sauvegarder dans Firestore
+        await _saveToHistory(topResult, results);
       } else {
         throw Exception('Aucun résultat de classification');
       }
     } catch (e) {
       setState(() => _isLoading = false);
       _showErrorDialog('Erreur lors de la classification : $e');
+    }
+  }
+
+  Future<void> _saveToHistory(
+      dynamic topResult,
+      List<dynamic> allResults,
+      ) async {
+    try {
+      final user = _authService.currentUser;
+      if (user == null) return;
+
+      // Préparer les top prédictions
+      final topPredictions = allResults.map((r) {
+        return {
+          'label': r.label,
+          'confidence': r.confidence,
+        };
+      }).toList();
+
+      // Sauvegarder dans Firestore
+      await _historyService.addClassification(
+        userId: user.uid,
+        fruitName: topResult.label,
+        confidence: topResult.confidence,
+        imageUrl: _selectedImage!.path,
+        topPredictions: topPredictions,
+      );
+
+      print('✅ Classification sauvegardée dans l\'historique');
+    } catch (e) {
+      print('❌ Erreur sauvegarde historique: $e');
+      // On ne bloque pas l'utilisateur si la sauvegarde échoue
     }
   }
 
@@ -200,17 +239,10 @@ class _ClassificationScreenState extends State<ClassificationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Image sélectionnée ou placeholder
               _buildImageSection(),
-
               const SizedBox(height: 24),
-
-              // Bouton pour sélectionner/capturer une image
               _buildActionButton(),
-
               const SizedBox(height: 24),
-
-              // Résultats de la classification
               if (_isLoading)
                 _buildLoadingSection()
               else if (_prediction != null)
@@ -233,27 +265,14 @@ class _ClassificationScreenState extends State<ClassificationScreen> {
       child: _selectedImage != null
           ? ClipRRect(
         borderRadius: BorderRadius.circular(18),
-        child: Image.file(
-          _selectedImage!,
-          fit: BoxFit.cover,
-        ),
+        child: Image.file(_selectedImage!, fit: BoxFit.cover),
       )
           : Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.image_outlined,
-            size: 80,
-            color: AppColors.primary.withOpacity(0.5),
-          ),
+          Icon(Icons.image_outlined, size: 80, color: AppColors.primary.withOpacity(0.5)),
           const SizedBox(height: 16),
-          const Text(
-            'Aucune image sélectionnée',
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.textSecondary,
-            ),
-          ),
+          const Text('Aucune image sélectionnée', style: TextStyle(fontSize: 16, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -263,16 +282,12 @@ class _ClassificationScreenState extends State<ClassificationScreen> {
     return ElevatedButton.icon(
       onPressed: _showImageSourceDialog,
       icon: const Icon(Icons.add_a_photo),
-      label: Text(_selectedImage == null
-          ? 'Sélectionner une image'
-          : 'Changer l\'image'),
+      label: Text(_selectedImage == null ? 'Sélectionner une image' : 'Changer l\'image'),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -283,25 +298,13 @@ class _ClassificationScreenState extends State<ClassificationScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: const Column(
         children: [
           CircularProgressIndicator(color: AppColors.primary),
           SizedBox(height: 16),
-          Text(
-            'Classification en cours...',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text('Classification en cours...', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -313,70 +316,31 @@ class _ClassificationScreenState extends State<ClassificationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Résultat principal
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             gradient: AppColors.primaryGradient,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withOpacity(0.3),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 4))],
           ),
           child: Column(
             children: [
-              const Icon(
-                Icons.check_circle,
-                color: Colors.white,
-                size: 48,
-              ),
+              const Icon(Icons.check_circle, color: Colors.white, size: 48),
               const SizedBox(height: 12),
-              Text(
-                _prediction!.formattedName,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-                textAlign: TextAlign.center,
-              ),
+              Text(_prediction!.formattedName, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white), textAlign: TextAlign.center),
               const SizedBox(height: 8),
-              Text(
-                'Confiance: ${_prediction!.formattedConfidence}',
-                style: TextStyle(
-                  fontSize: 18,
-                  color: Colors.white.withOpacity(0.9),
-                ),
-              ),
+              Text('Confiance: ${_prediction!.formattedConfidence}', style: TextStyle(fontSize: 18, color: Colors.white.withOpacity(0.9))),
               const SizedBox(height: 4),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  _prediction!.confidenceLevel,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Colors.white,
-                  ),
-                ),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(12)),
+                child: Text(_prediction!.confidenceLevel, style: const TextStyle(fontSize: 14, color: Colors.white)),
               ),
             ],
           ),
         ),
-
         const SizedBox(height: 20),
-
-        // Top 3 prédictions
-        if (_prediction!.topPredictions != null &&
-            _prediction!.topPredictions!.length > 1)
-          _buildTopPredictions(),
+        if (_prediction!.topPredictions != null && _prediction!.topPredictions!.length > 1) _buildTopPredictions(),
       ],
     );
   }
@@ -387,44 +351,20 @@ class _ClassificationScreenState extends State<ClassificationScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 2))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Autres possibilités',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          const Text('Autres possibilités', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           ...(_prediction!.topPredictions!.skip(1).map((pred) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      pred.formattedLabel,
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                  ),
-                  Text(
-                    pred.formattedScore,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
+                  Expanded(child: Text(pred.formattedLabel, style: const TextStyle(fontSize: 14))),
+                  Text(pred.formattedScore, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
                 ],
               ),
             );
