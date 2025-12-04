@@ -5,6 +5,7 @@ import '../auth/login_screen.dart';
 import '../classification/classification_screen.dart';
 import '../assistant/assistant_screen.dart';
 import '../history/history_screen.dart';
+import '../profile/profile_screen.dart';  // ← Import ajouté
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -62,9 +63,9 @@ class _HomeScreenState extends State<HomeScreen> {
       case 1:
         return const AssistantScreen();
       case 2:
-        return const HistoryScreen();  // ← Changé ici
+        return const HistoryScreen();
       case 3:
-        return _ProfilePage(onLogout: _handleLogout);
+        return ProfileScreen(onLogout: _handleLogout);  // ← Changé ici
       default:
         return const ClassificationScreen();
     }
@@ -282,46 +283,6 @@ class _DrawerMenuItem extends StatelessWidget {
           ),
         ),
         onTap: onTap,
-      ),
-    );
-  }
-}
-
-// Page temporaire (Profil à implémenter)
-class _ProfilePage extends StatelessWidget {
-  final VoidCallback onLogout;
-
-  const _ProfilePage({required this.onLogout});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.purple.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.person,
-              size: 80,
-              color: Colors.purple,
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Mon Profil',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Fonctionnalité à implémenter',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-        ],
       ),
     );
   }
