@@ -38,7 +38,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   void _addWelcomeMessage() {
     setState(() {
       _messages.add(ChatMessage(
-        text: 'Bonjour ! Je suis votre assistant intelligent. Posez-moi des questions ou utilisez le microphone pour parler ! 🎤',
+        text: 'Bonjour ! 👋 Je suis votre assistant intelligent SmartFruit. Posez-moi vos questions sur les fruits et légumes, ou utilisez le micro pour me parler ! 🎤',
         isUser: false,
       ));
     });
@@ -60,7 +60,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         },
         onError: (error) {
           setState(() => _isListening = false);
-          _showError('Erreur vocale: $error');
+          _showError('Erreur de reconnaissance vocale: $error');
         },
       );
     }
@@ -106,7 +106,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
       // Message d'erreur pour l'utilisateur
       setState(() {
         _messages.add(ChatMessage(
-          text: 'Désolé, je n\'ai pas pu traiter votre demande. Veuillez réessayer.',
+          text: 'Désolé, je n\'ai pas pu traiter votre demande. Veuillez réessayer dans quelques instants.',
           isUser: false,
         ));
       });
@@ -139,8 +139,18 @@ class _AssistantScreenState extends State<AssistantScreen> {
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message)),
+          ],
+        ),
         backgroundColor: AppColors.error,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
       ),
     );
   }
@@ -149,14 +159,36 @@ class _AssistantScreenState extends State<AssistantScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Effacer la conversation'),
-        content: const Text('Voulez-vous vraiment effacer toute la conversation ?'),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE53935).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.delete_sweep_rounded,
+                color: Color(0xFFE53935),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text('Nouvelle conversation ?'),
+          ],
+        ),
+        content: const Text(
+          'Voulez-vous vraiment effacer toute la conversation et recommencer ?',
+          style: TextStyle(height: 1.5),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Annuler'),
           ),
-          TextButton(
+          ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               setState(() {
@@ -164,8 +196,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 _addWelcomeMessage();
               });
             },
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Effacer'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE53935),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text('Tout effacer'),
           ),
         ],
       ),
@@ -183,31 +221,43 @@ class _AssistantScreenState extends State<AssistantScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: [
-          // Liste des messages
-          Expanded(
-            child: _messages.isEmpty
-                ? _buildEmptyState()
-                : ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.all(16),
-              itemCount: _messages.length + (_isProcessing ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index == _messages.length) {
-                  return _buildTypingIndicator();
-                }
-                return _buildMessageBubble(_messages[index]);
-              },
-            ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFF2196F3).withOpacity(0.05),
+              Colors.white,
+            ],
           ),
+        ),
+        child: Column(
+          children: [
+            // Liste des messages
+            Expanded(
+              child: _messages.isEmpty
+                  ? _buildEmptyState()
+                  : ListView.builder(
+                controller: _scrollController,
+                padding: const EdgeInsets.all(16),
+                itemCount: _messages.length + (_isProcessing ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index == _messages.length) {
+                    return _buildTypingIndicator();
+                  }
+                  return _buildMessageBubble(_messages[index]);
+                },
+              ),
+            ),
 
-          // Barre d'outils
-          if (_isSpeaking) _buildSpeakingIndicator(),
+            // Indicateur vocal
+            if (_isSpeaking) _buildSpeakingIndicator(),
 
-          // Zone de saisie
-          _buildInputArea(),
-        ],
+            // Zone de saisie
+            _buildInputArea(),
+          ],
+        ),
       ),
     );
   }
@@ -218,26 +268,86 @@ class _AssistantScreenState extends State<AssistantScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
-              color: AppColors.secondary.withOpacity(0.1),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF2196F3), Color(0xFF42A5F5)],
+              ),
               shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF2196F3).withOpacity(0.3),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
             child: const Icon(
-              Icons.mic,
+              Icons.mic_rounded,
               size: 80,
-              color: AppColors.secondary,
+              color: Colors.white,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
           const Text(
-            'Assistant Vocal',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            'Assistant Intelligent',
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF2E2E2E),
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Text(
+              'Posez vos questions ou appuyez sur le micro pour discuter',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                color: Colors.grey[600],
+                height: 1.5,
+              ),
+            ),
+          ),
+          const SizedBox(height: 40),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildFeatureChip(Icons.lightbulb_outline_rounded, 'Conseils'),
+              const SizedBox(width: 12),
+              _buildFeatureChip(Icons.info_outline_rounded, 'Informations'),
+              const SizedBox(width: 12),
+              _buildFeatureChip(Icons.restaurant_rounded, 'Recettes'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeatureChip(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2196F3).withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFF2196F3).withOpacity(0.3),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: const Color(0xFF2196F3)),
+          const SizedBox(width: 6),
           Text(
-            'Posez une question ou appuyez sur le micro',
-            style: TextStyle(color: AppColors.textSecondary),
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF2196F3),
+            ),
           ),
         ],
       ),
@@ -248,43 +358,104 @@ class _AssistantScreenState extends State<AssistantScreen> {
     return Align(
       alignment: message.isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(16),
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
         decoration: BoxDecoration(
-          color: message.isUser
-              ? AppColors.primary
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          gradient: message.isUser
+              ? const LinearGradient(
+            colors: [Color(0xFF2196F3), Color(0xFF42A5F5)],
+          )
+              : null,
+          color: message.isUser ? null : Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(20),
+            topRight: const Radius.circular(20),
+            bottomLeft: message.isUser
+                ? const Radius.circular(20)
+                : const Radius.circular(4),
+            bottomRight: message.isUser
+                ? const Radius.circular(4)
+                : const Radius.circular(20),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
+              color: message.isUser
+                  ? const Color(0xFF2196F3).withOpacity(0.3)
+                  : Colors.black.withOpacity(0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (!message.isUser)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF2196F3), Color(0xFF42A5F5)],
+                        ),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Assistant',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2196F3),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Text(
               message.text,
               style: TextStyle(
-                color: message.isUser ? Colors.white : AppColors.textPrimary,
+                color: message.isUser ? Colors.white : const Color(0xFF2E2E2E),
                 fontSize: 15,
+                height: 1.5,
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              _formatTime(message.timestamp),
-              style: TextStyle(
-                color: message.isUser
-                    ? Colors.white.withOpacity(0.7)
-                    : AppColors.textSecondary,
-                fontSize: 11,
-              ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.access_time_rounded,
+                  size: 12,
+                  color: message.isUser
+                      ? Colors.white.withOpacity(0.8)
+                      : Colors.grey[500],
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  _formatTime(message.timestamp),
+                  style: TextStyle(
+                    color: message.isUser
+                        ? Colors.white.withOpacity(0.8)
+                        : Colors.grey[500],
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -296,19 +467,31 @@ class _AssistantScreenState extends State<AssistantScreen> {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          color: Colors.white,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
+            bottomLeft: Radius.circular(4),
+            bottomRight: Radius.circular(20),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildDot(0),
-            const SizedBox(width: 4),
+            const SizedBox(width: 6),
             _buildDot(1),
-            const SizedBox(width: 4),
+            const SizedBox(width: 6),
             _buildDot(2),
           ],
         ),
@@ -319,15 +502,17 @@ class _AssistantScreenState extends State<AssistantScreen> {
   Widget _buildDot(int index) {
     return TweenAnimationBuilder(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: Duration(milliseconds: 600 + (index * 100)),
+      duration: Duration(milliseconds: 600 + (index * 150)),
       builder: (context, double value, child) {
         return Opacity(
           opacity: value,
           child: Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: AppColors.textSecondary,
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF2196F3), Color(0xFF42A5F5)],
+              ),
               shape: BoxShape.circle,
             ),
           ),
@@ -338,18 +523,59 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   Widget _buildSpeakingIndicator() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: AppColors.secondary.withOpacity(0.1),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF2196F3), Color(0xFF42A5F5)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2196F3).withOpacity(0.3),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
       child: Row(
         children: [
-          const Icon(Icons.volume_up, color: AppColors.secondary, size: 20),
-          const SizedBox(width: 8),
-          const Text('En train de parler...'),
-          const Spacer(),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.25),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.volume_up_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Text(
+              'L\'assistant vous parle...',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 15,
+              ),
+            ),
+          ),
           IconButton(
-            icon: const Icon(Icons.stop, color: AppColors.error),
+            icon: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.25),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.stop_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
+            ),
             onPressed: _stopSpeaking,
-            tooltip: 'Arrêter',
+            tooltip: 'Arrêter la lecture',
           ),
         ],
       ),
@@ -358,14 +584,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   Widget _buildInputArea() {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 15,
+            offset: const Offset(0, -4),
           ),
         ],
       ),
@@ -373,73 +599,107 @@ class _AssistantScreenState extends State<AssistantScreen> {
         child: Row(
           children: [
             // Bouton effacer
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _messages.length > 1 ? _clearConversation : null,
-              tooltip: 'Effacer',
-            ),
-
-            // Champ de texte
-            Expanded(
-              child: TextField(
-                controller: _textController,
-                decoration: InputDecoration(
-                  hintText: 'Écrivez un message...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide.none,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.background,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
+            Container(
+              decoration: BoxDecoration(
+                color: _messages.length > 1
+                    ? const Color(0xFFE53935).withOpacity(0.1)
+                    : Colors.grey[100],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: IconButton(
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: _messages.length > 1
+                      ? const Color(0xFFE53935)
+                      : Colors.grey[400],
                 ),
-                onSubmitted: _sendMessage,
-                enabled: !_isProcessing,
+                onPressed: _messages.length > 1 ? _clearConversation : null,
+                tooltip: 'Nouvelle conversation',
               ),
             ),
 
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
+
+            // Champ de texte
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[50],
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: Colors.grey[200]!,
+                  ),
+                ),
+                child: TextField(
+                  controller: _textController,
+                  decoration: const InputDecoration(
+                    hintText: 'Posez votre question...',
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                  ),
+                  onSubmitted: _sendMessage,
+                  enabled: !_isProcessing,
+                  style: const TextStyle(fontSize: 15),
+                ),
+              ),
+            ),
+
+            const SizedBox(width: 12),
 
             // Bouton microphone
             Container(
               decoration: BoxDecoration(
                 gradient: _isListening
                     ? const LinearGradient(
-                  colors: [AppColors.error, Colors.red],
+                  colors: [Color(0xFFE53935), Color(0xFFEF5350)],
                 )
-                    : AppColors.secondaryGradient,
+                    : const LinearGradient(
+                  colors: [Color(0xFF2196F3), Color(0xFF42A5F5)],
+                ),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: (_isListening ? AppColors.error : AppColors.secondary)
-                        .withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+                    color: (_isListening
+                        ? const Color(0xFFE53935)
+                        : const Color(0xFF2196F3))
+                        .withOpacity(0.4),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
               child: IconButton(
                 icon: Icon(
-                  _isListening ? Icons.mic : Icons.mic_none,
+                  _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
                   color: Colors.white,
+                  size: 24,
                 ),
                 onPressed: _isProcessing ? null : _toggleListening,
-                tooltip: _isListening ? 'Arrêter' : 'Parler',
+                tooltip: _isListening ? 'Arrêter l\'écoute' : 'Parler',
               ),
             ),
 
-            const SizedBox(width: 4),
+            const SizedBox(width: 8),
 
             // Bouton envoyer
-            IconButton(
-              icon: const Icon(Icons.send, color: AppColors.primary),
-              onPressed: _isProcessing
-                  ? null
-                  : () => _sendMessage(_textController.text),
-              tooltip: 'Envoyer',
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF2196F3).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: IconButton(
+                icon: const Icon(
+                  Icons.send_rounded,
+                  color: Color(0xFF2196F3),
+                ),
+                onPressed: _isProcessing
+                    ? null
+                    : () => _sendMessage(_textController.text),
+                tooltip: 'Envoyer',
+              ),
             ),
           ],
         ),

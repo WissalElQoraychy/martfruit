@@ -109,100 +109,316 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Navigator.of(context).pop(),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppColors.primary.withOpacity(0.15),
+              Colors.white,
+              AppColors.primaryLight.withOpacity(0.1),
+            ],
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Titre
-                Text(
-                  'Créer un compte',
-                  style: Theme.of(context).textTheme.displayMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Remplissez les informations ci-dessous',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 32),
-
-                // Champ Nom
-                CustomTextField(
-                  controller: _nameController,
-                  hintText: 'Entrez votre nom complet',
-                  labelText: 'Nom complet',
-                  prefixIcon: Icons.person_outline,
-                  validator: _validateName,
-                ),
-                const SizedBox(height: 16),
-
-                // Champ Email
-                CustomTextField(
-                  controller: _emailController,
-                  hintText: 'Entrez votre email',
-                  labelText: 'Email',
-                  prefixIcon: Icons.email_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: _validateEmail,
-                ),
-                const SizedBox(height: 16),
-
-                // Champ Mot de passe
-                CustomTextField(
-                  controller: _passwordController,
-                  hintText: 'Créez un mot de passe',
-                  labelText: 'Mot de passe',
-                  prefixIcon: Icons.lock_outline,
-                  isPassword: true,
-                  validator: _validatePassword,
-                ),
-                const SizedBox(height: 16),
-
-                // Champ Confirmation mot de passe
-                CustomTextField(
-                  controller: _confirmPasswordController,
-                  hintText: 'Confirmez votre mot de passe',
-                  labelText: 'Confirmer le mot de passe',
-                  prefixIcon: Icons.lock_outline,
-                  isPassword: true,
-                  validator: _validateConfirmPassword,
-                ),
-                const SizedBox(height: 32),
-
-                // Bouton Inscription
-                CustomButton(
-                  text: 'S\'inscrire',
-                  onPressed: _handleRegister,
-                  isLoading: _isLoading,
-                ),
-                const SizedBox(height: 24),
-
-                // Lien vers connexion
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Déjà un compte ? ',
-                      style: Theme.of(context).textTheme.bodyMedium,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  // Bouton retour personnalisé
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                        color: AppColors.primary,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
                     ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Se connecter'),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Logo panier de fruits et légumes
+                  Hero(
+                    tag: 'app_logo',
+                    child: Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            AppColors.primary,
+                            AppColors.primary.withOpacity(0.8),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withOpacity(0.3),
+                            blurRadius: 20,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Panier
+                          Positioned(
+                            bottom: 25,
+                            child: Icon(
+                              Icons.shopping_basket,
+                              size: 50,
+                              color: Colors.white.withOpacity(0.9),
+                            ),
+                          ),
+                          // Fruits et légumes au-dessus du panier
+                          Positioned(
+                            top: 20,
+                            left: 30,
+                            child: Container(
+                              width: 16,
+                              height: 16,
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 22,
+                            right: 28,
+                            child: Container(
+                              width: 14,
+                              height: 14,
+                              decoration: const BoxDecoration(
+                                color: Colors.orange,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 32,
+                            left: 42,
+                            child: Container(
+                              width: 12,
+                              height: 12,
+                              decoration: const BoxDecoration(
+                                color: Colors.green,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 28,
+                            right: 42,
+                            child: Container(
+                              width: 13,
+                              height: 13,
+                              decoration: const BoxDecoration(
+                                color: Colors.yellow,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Titre avec gradient
+                  ShaderMask(
+                    shaderCallback: (bounds) => LinearGradient(
+                      colors: [
+                        AppColors.primary,
+                        AppColors.primary.withOpacity(0.7),
+                      ],
+                    ).createShader(bounds),
+                    child: Text(
+                      'Créer un compte',
+                      style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Rejoignez SmartFruit aujourd\'hui ! 🎉',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Colors.grey[700],
+                      fontWeight: FontWeight.w500,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Card contenant le formulaire
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        // Champ Nom
+                        CustomTextField(
+                          controller: _nameController,
+                          hintText: 'Jean Dupont',
+                          labelText: 'Nom complet',
+                          prefixIcon: Icons.person_outline,
+                          validator: _validateName,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Champ Email
+                        CustomTextField(
+                          controller: _emailController,
+                          hintText: 'nom@exemple.com',
+                          labelText: 'Email',
+                          prefixIcon: Icons.email_outlined,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: _validateEmail,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Champ Mot de passe
+                        CustomTextField(
+                          controller: _passwordController,
+                          hintText: '••••••••',
+                          labelText: 'Mot de passe',
+                          prefixIcon: Icons.lock_outline,
+                          isPassword: true,
+                          validator: _validatePassword,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Champ Confirmation mot de passe
+                        CustomTextField(
+                          controller: _confirmPasswordController,
+                          hintText: '••••••••',
+                          labelText: 'Confirmer le mot de passe',
+                          prefixIcon: Icons.lock_outline,
+                          isPassword: true,
+                          validator: _validateConfirmPassword,
+                        ),
+                        const SizedBox(height: 8),
+
+                        // Info sécurité
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 16,
+                              color: Colors.grey[600],
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Minimum 6 caractères requis',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Bouton Inscription
+                        CustomButton(
+                          text: 'S\'inscrire',
+                          onPressed: _handleRegister,
+                          isLoading: _isLoading,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Séparateur "OU"
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Divider(
+                          color: Colors.grey[300],
+                          thickness: 1,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          'OU',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Divider(
+                          color: Colors.grey[300],
+                          thickness: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Lien vers connexion
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Vous avez déjà un compte ? ',
+                        style: TextStyle(
+                          color: Colors.grey[700],
+                          fontSize: 15,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Text(
+                          'Se connecter',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                ],
+              ),
             ),
           ),
         ),

@@ -80,94 +80,206 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Navigator.of(context).pop(),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFFFF9800).withOpacity(0.12),
+              Colors.white,
+              const Color(0xFFFFB74D).withOpacity(0.08),
+            ],
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Icône
-                Center(
-                  child: Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: _emailSent
-                          ? AppColors.success.withOpacity(0.1)
-                          : AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(20),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  // Bouton retour personnalisé
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                        color: const Color(0xFFFF9800),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
                     ),
-                    child: Icon(
-                      _emailSent ? Icons.mark_email_read : Icons.lock_reset,
-                      size: 40,
-                      color: _emailSent ? AppColors.success : AppColors.primary,
+                  ),
+                  const SizedBox(height: 40),
+
+                  // Icône
+                  Center(
+                    child: Container(
+                      width: 100,
+                      height: 100,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: _emailSent
+                              ? [
+                            const Color(0xFF66BB6A),
+                            const Color(0xFF81C784),
+                          ]
+                              : [
+                            const Color(0xFFFF9800),
+                            const Color(0xFFFFB74D),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: (_emailSent
+                                ? const Color(0xFF66BB6A)
+                                : const Color(0xFFFF9800))
+                                .withOpacity(0.3),
+                            blurRadius: 20,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        _emailSent ? Icons.mark_email_read : Icons.lock_reset,
+                        size: 50,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 32),
+                  const SizedBox(height: 36),
 
-                // Titre
-                Text(
-                  _emailSent
-                      ? 'Email envoyé !'
-                      : 'Mot de passe oublié ?',
-                  style: Theme.of(context).textTheme.displayMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _emailSent
-                      ? 'Vérifiez votre boîte de réception et suivez les instructions pour réinitialiser votre mot de passe.'
-                      : 'Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 32),
-
-                if (!_emailSent) ...[
-                  // Champ Email
-                  CustomTextField(
-                    controller: _emailController,
-                    hintText: 'Entrez votre email',
-                    labelText: 'Email',
-                    prefixIcon: Icons.email_outlined,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: _validateEmail,
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Bouton Envoyer
-                  CustomButton(
-                    text: 'Envoyer le lien',
-                    onPressed: _handleResetPassword,
-                    isLoading: _isLoading,
-                  ),
-                ] else ...[
-                  // Bouton Retour à la connexion
-                  CustomButton(
-                    text: 'Retour à la connexion',
-                    onPressed: () => Navigator.of(context).pop(),
+                  // Titre
+                  Text(
+                    _emailSent ? 'Email envoyé avec succès ! 📧' : 'Mot de passe oublié ? 🔐',
+                    style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey[800],
+                    ),
+                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
-
-                  // Bouton Renvoyer
-                  CustomButton(
-                    text: 'Renvoyer l\'email',
-                    onPressed: () {
-                      setState(() => _emailSent = false);
-                    },
-                    isOutlined: true,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      _emailSent
+                          ? 'Un email de réinitialisation a été envoyé à votre adresse. Consultez votre boîte de réception et suivez les instructions.'
+                          : 'Pas de souci ! Entrez votre adresse email et nous vous enverrons un lien sécurisé pour réinitialiser votre mot de passe.',
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 15,
+                        height: 1.5,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
+                  const SizedBox(height: 40),
+
+                  // Card contenant le formulaire
+                  Container(
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.06),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        if (!_emailSent) ...[
+                          // Champ Email
+                          CustomTextField(
+                            controller: _emailController,
+                            hintText: 'exemple@email.com',
+                            labelText: 'Adresse email',
+                            prefixIcon: Icons.email_outlined,
+                            keyboardType: TextInputType.emailAddress,
+                            validator: _validateEmail,
+                          ),
+                          const SizedBox(height: 28),
+
+                          // Bouton Envoyer
+                          CustomButton(
+                            text: 'réinitialiser',
+                            onPressed: _handleResetPassword,
+                            isLoading: _isLoading,
+                          ),
+                        ] else ...[
+                          // Bouton Retour à la connexion
+                          CustomButton(
+                            text: 'Retour à la connexion',
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Bouton Renvoyer
+                          CustomButton(
+                            text: 'Renvoyer l\'email',
+                            onPressed: () {
+                              setState(() => _emailSent = false);
+                            },
+                            isOutlined: true,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Info de sécurité
+                  if (!_emailSent)
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE3F2FD),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFF2196F3).withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: const Color(0xFF2196F3),
+                            size: 24,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Le lien de réinitialisation expirera dans 1 heure pour votre sécurité.',
+                              style: TextStyle(
+                                color: const Color(0xFF1976D2),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
-              ],
+              ),
             ),
           ),
         ),

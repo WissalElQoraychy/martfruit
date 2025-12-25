@@ -51,12 +51,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Modifier le nom'),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF4CAF50).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.edit,
+                color: Color(0xFF4CAF50),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text('Modifier votre nom'),
+          ],
+        ),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Nom',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: 'Nom complet',
+            hintText: 'Entrez votre nom',
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            prefixIcon: const Icon(Icons.person_outline),
           ),
           autofocus: true,
         ),
@@ -69,9 +92,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () async {
               if (controller.text.trim().isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Le nom ne peut pas être vide'),
+                  SnackBar(
+                    content: const Text('Le nom ne peut pas être vide'),
                     backgroundColor: AppColors.error,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 );
                 return;
@@ -86,9 +113,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Navigator.pop(context);
                   setState(() {});
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Nom modifié avec succès'),
+                    SnackBar(
+                      content: const Text('✓ Nom mis à jour avec succès'),
                       backgroundColor: AppColors.success,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   );
                 }
@@ -98,11 +129,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     SnackBar(
                       content: Text('Erreur: $e'),
                       backgroundColor: AppColors.error,
+                      behavior: SnackBarBehavior.floating,
                     ),
                   );
                 }
               }
             },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF4CAF50),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
             child: const Text('Enregistrer'),
           ),
         ],
@@ -114,9 +153,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Changer le mot de passe'),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF9800).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.lock_reset,
+                color: Color(0xFFFF9800),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text('Réinitialiser'),
+          ],
+        ),
         content: const Text(
-          'Un email de réinitialisation va être envoyé à votre adresse email.',
+          'Un lien de réinitialisation sécurisé sera envoyé à votre adresse email pour changer votre mot de passe.',
+          style: TextStyle(height: 1.5),
         ),
         actions: [
           TextButton(
@@ -135,9 +194,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(result.message ?? 'Email envoyé'),
+                      content: Text(
+                        result.isSuccess
+                            ? '✓ Email envoyé ! Vérifiez votre boîte de réception'
+                            : result.message ?? 'Erreur',
+                      ),
                       backgroundColor:
                       result.isSuccess ? AppColors.success : AppColors.error,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   );
                 }
@@ -148,11 +215,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     SnackBar(
                       content: Text('Erreur: $e'),
                       backgroundColor: AppColors.error,
+                      behavior: SnackBarBehavior.floating,
                     ),
                   );
                 }
               }
             },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF9800),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
             child: const Text('Envoyer'),
           ),
         ],
@@ -171,67 +246,175 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     return Scaffold(
-      body: RefreshIndicator(  // ← Ajout du pull-to-refresh
-        onRefresh: _loadStats,
-        color: AppColors.primary,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),  // ← Important pour le refresh
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              // Photo de profil
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: AppColors.primaryGradient,
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(32),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.person,
-                    size: 80,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Nom
-              Text(
-                user.displayName ?? 'Utilisateur',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Email
-              Text(
-                user.email ?? '',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 30),
-
-              // Statistiques
-              if (_isLoadingStats)
-                const CircularProgressIndicator()
-              else if (_stats != null)
-                _buildStatsSection(),
-
-              const SizedBox(height: 30),
-
-              // Actions
-              _buildActionsSection(),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFF4CAF50).withOpacity(0.08),
+              Colors.white,
             ],
+          ),
+        ),
+        child: RefreshIndicator(
+          onRefresh: _loadStats,
+          color: const Color(0xFF4CAF50),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                const SizedBox(height: 20),
+
+                // Photo de profil avec logo panier
+                Container(
+                  width: 140,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF4CAF50),
+                        Color(0xFF66BB6A),
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF4CAF50).withOpacity(0.3),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Panier blanc
+                      Positioned(
+                        bottom: 35,
+                        child: Icon(
+                          Icons.shopping_basket,
+                          size: 55,
+                          color: Colors.white.withOpacity(0.95),
+                        ),
+                      ),
+                      // Fruits colorés
+                      Positioned(
+                        top: 25,
+                        left: 38,
+                        child: Container(
+                          width: 16,
+                          height: 16,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE53935),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 28,
+                        right: 36,
+                        child: Container(
+                          width: 14,
+                          height: 14,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFFB8C00),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 38,
+                        left: 52,
+                        child: Container(
+                          width: 12,
+                          height: 12,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF7CB342),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 35,
+                        right: 50,
+                        child: Container(
+                          width: 13,
+                          height: 13,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFFFEB3B),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Nom
+                Text(
+                  user.displayName ?? 'Utilisateur',
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2E2E2E),
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Email avec icône
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[100],
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.email_outlined,
+                        size: 16,
+                        color: Colors.grey[600],
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        user.email ?? '',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.grey[700],
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 32),
+
+                // Statistiques
+                if (_isLoadingStats)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: CircularProgressIndicator(
+                      color: Color(0xFF4CAF50),
+                    ),
+                  )
+                else if (_stats != null)
+                  _buildStatsSection(),
+
+                const SizedBox(height: 24),
+
+                // Actions
+                _buildActionsSection(),
+              ],
+            ),
           ),
         ),
       ),
@@ -240,15 +423,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildStatsSection() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF4CAF50),
+            Color(0xFF66BB6A),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: const Color(0xFF4CAF50).withOpacity(0.35),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -257,60 +447,81 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Statistiques',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.bar_chart_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Text(
+                    'Vos statistiques',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               ),
               // Bouton rafraîchir
               IconButton(
-                icon: const Icon(Icons.refresh, color: Colors.white),
+                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                 onPressed: _loadStats,
                 tooltip: 'Actualiser',
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildStatItem(
-                'Classifications',
+                'Analyses',
                 '${_stats!['totalClassifications']}',
-                Icons.camera_alt,
+                Icons.camera_alt_rounded,
               ),
               Container(
                 width: 1,
-                height: 50,
+                height: 60,
                 color: Colors.white.withOpacity(0.3),
               ),
               _buildStatItem(
-                'Confiance moy.',
+                'Précision',
                 '${_stats!['averageConfidence'].toStringAsFixed(1)}%',
-                Icons.analytics,
+                Icons.analytics_outlined,
               ),
             ],
           ),
-          const SizedBox(height: 15),
+          const SizedBox(height: 20),
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.star, color: Colors.white, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  'Plus classifié: ${_formatFruitName(_stats!['mostClassified'])}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
+                const Icon(Icons.star_rounded, color: Colors.amber, size: 22),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    'Favori : ${_formatFruitName(_stats!['mostClassified'])}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -324,12 +535,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildStatItem(String label, String value, IconData icon) {
     return Column(
       children: [
-        Icon(icon, color: Colors.white, size: 30),
-        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: Colors.white, size: 32),
+        ),
+        const SizedBox(height: 12),
         Text(
           value,
           style: const TextStyle(
-            fontSize: 24,
+            fontSize: 26,
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
@@ -340,6 +558,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: TextStyle(
             fontSize: 14,
             color: Colors.white.withOpacity(0.9),
+            fontWeight: FontWeight.w500,
           ),
         ),
       ],
@@ -348,38 +567,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildActionsSection() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 12),
+          child: Text(
+            'Paramètres du compte',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF2E2E2E),
+            ),
+          ),
+        ),
         _buildActionCard(
-          icon: Icons.edit,
+          icon: Icons.edit_outlined,
           title: 'Modifier le nom',
-          subtitle: 'Changer votre nom d\'affichage',
+          subtitle: 'Personnalisez votre nom d\'affichage',
+          color: const Color(0xFF4CAF50),
           onTap: _showEditNameDialog,
         ),
         const SizedBox(height: 12),
         _buildActionCard(
-          icon: Icons.lock_reset,
-          title: 'Changer le mot de passe',
-          subtitle: 'Réinitialiser votre mot de passe',
+          icon: Icons.lock_reset_outlined,
+          title: 'Réinitialiser le mot de passe',
+          subtitle: 'Changez votre mot de passe en toute sécurité',
+          color: const Color(0xFFFF9800),
           onTap: _showChangePasswordDialog,
         ),
         const SizedBox(height: 12),
         _buildActionCard(
-          icon: Icons.email,
-          title: 'Email vérifié',
+          icon: Icons.verified_user_outlined,
+          title: 'Vérification email',
           subtitle: _authService.currentUser?.emailVerified == true
-              ? 'Votre email est vérifié ✓'
-              : 'Email non vérifié',
+              ? '✓ Votre email est vérifié'
+              : '⚠ Email non vérifié',
           color: _authService.currentUser?.emailVerified == true
-              ? AppColors.success
-              : AppColors.warning,
+              ? const Color(0xFF66BB6A)
+              : const Color(0xFFFFA726),
           onTap: null,
         ),
-        const SizedBox(height: 30),
+        const SizedBox(height: 24),
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 12),
+          child: Text(
+            'Autres options',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF2E2E2E),
+            ),
+          ),
+        ),
         _buildActionCard(
-          icon: Icons.logout,
-          title: 'Déconnexion',
-          subtitle: 'Se déconnecter de l\'application',
-          color: AppColors.error,
+          icon: Icons.logout_rounded,
+          title: 'Se déconnecter',
+          subtitle: 'Déconnexion de votre compte SmartFruit',
+          color: const Color(0xFFE53935),
           onTap: widget.onLogout,
         ),
       ],
@@ -393,32 +637,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
     VoidCallback? onTap,
     Color? color,
   }) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 8,
+        ),
         leading: Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: (color ?? AppColors.primary).withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
+            color: (color ?? const Color(0xFF4CAF50)).withOpacity(0.12),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
             icon,
-            color: color ?? AppColors.primary,
+            color: color ?? const Color(0xFF4CAF50),
+            size: 24,
           ),
         ),
         title: Text(
           title,
           style: const TextStyle(
             fontWeight: FontWeight.w600,
+            fontSize: 16,
+            color: Color(0xFF2E2E2E),
           ),
         ),
-        subtitle: Text(subtitle),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 13,
+              color: Colors.grey[600],
+            ),
+          ),
+        ),
         trailing: onTap != null
-            ? const Icon(Icons.chevron_right)
+            ? Icon(
+          Icons.chevron_right_rounded,
+          color: Colors.grey[400],
+        )
             : null,
         onTap: onTap,
       ),
